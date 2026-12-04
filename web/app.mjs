@@ -1,6 +1,6 @@
-import {labels, metric, format, monthsUntil, csvCell} from './model.mjs';
+import {labels, metric, format, monthsUntil, csvCell, ranked} from './model.mjs?v=rank1';
 const get = id => document.getElementById(id);
-const controls = ['first','second','period','measure','window'];
+const controls = ['first','second','period','measure','window','order','limit','minimum','query'];
 const historic = new Map();
 let index, revision = 0, csv = '';
 const periodLabel = value => new Intl.DateTimeFormat('en-CA',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(value+'-01T12:00:00Z'));
@@ -64,15 +64,82 @@ function card(id, rows, period, measure) {
               element('p',periodLabel(prior)+' · '+format(priorValue,measure)), sourceLink(row));
   return card;
 }
+let rankCSV = '';
+const monthly = new Map();
+function download(text, name) {
+  const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
+  const a=element('a'); a.href=url; a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function drawRanking(rows,period,measure) {
+  const order=get('order').value, limit=get('limit').value;
+  const matches=ranked(rows,index.programs,measure,order,get('query').value,Number(get('minimum').value));
+  const shown=limit==='all'?matches:matches.slice(0,Number(limit));
+  const money=measure==='amount'||measure==='valueShare';
+  const share=measure==='share'||measure==='valueShare';
+  const ceiling=share?100:Math.max(0,...shown.map(x=>x.value));
+  const heading=labels[measure]+' · '+periodLabel(period);
+  get('compare-period').textContent=heading;
+  get('rank-summary').textContent=shown.length
+    ? heading+' · '+shown.length+' of '+matches.length+' matching rows · '+(order==='high'?'highest':'lowest')+' first'
+    : 'No matching rows for '+periodLabel(period)+'. Try another month, clear the search or lower the minimum.';
+  get('rank-note').textContent=share
+    ? 'Each percentage uses '+(money?'the dollar value':'the number')+' of all payments in that row. Bars run to 100%. Small programs can rank highly with very few cheques. Use the minimum payment count to narrow the list.'
+    : 'Bars start at zero and scale to the largest displayed '+(money?'cheque value in Canadian dollars.':'cheque count.')+' Choose a program to chart its history, or use “Compare” to put it beside your first selection.';
+  const lines=[['Rank','Month','Department','Product','Program','Cheques','Cheque cents CAD','All payments','All cents CAD',labels[measure],'Source row']];
+  const items=shown.map(({id,row,value,rank})=>{
+    const name=index.programs[id];
+    lines.push([rank,period,...id.split('-'),name,row[11],row[12],row[3],row[4],value,row[0]]);
+    const li=element('li'), info=element('div'), result=element('div',undefined,'result');
+    const select=element('button',name,'program');
+    select.type='button';
+    select.onclick=()=>chooseProgram('first',id);
+    info.append(select,element('small',id+' · '),sourceLink(row));
+    const countText=format(row[11],'count')+' of '+format(row[3],'count')+' payments';
+    const amountText=format(row[12]/100,'amount')+' of '+format(row[4]/100,'amount');
+    result.append(element('strong',format(value,measure)),element('small',money?amountText:countText));
+    const bar=element('span',undefined,'track'), fill=element('span');
+    fill.style.width=(ceiling?100*value/ceiling:0)+'%';
+    bar.setAttribute('aria-hidden','true');bar.append(fill);result.append(bar);
+    const current=id===get('first').value;
+    const compare=element('button',current?'View chart':'Compare','against');
+    compare.type='button';
+    compare.setAttribute('aria-label',current?'View chart for '+name:'Compare '+name+' ('+id+') with '+index.programs[get('first').value]);
+    compare.onclick=()=>chooseProgram(current?'first':'second',id);
+    li.append(element('span',String(rank),'position'),info,result,compare);
+    return li;
+  });
+  get('leaders').replaceChildren(...items);
+  rankCSV=lines.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n';
+  get('rank-download').disabled=!shown.length;
+}
+async function chooseProgram(slot,id) {
+  if (slot==='second' && id===get('first').value) {
+    // Keep the selected row visible without plotting a duplicate line.
+    get('second').value='';
+  } else {
+    if (slot==='first' && id===get('second').value) get('second').value=get('first').value;
+    get(slot).value=id;
+  }
+  try {
+    await render();
+    get('compare').focus();
+    get('compare').scrollIntoView();
+  } catch { reportError(); }
+}
+
 async function render() {
   const ticket=++revision;
   const [first,second,period,measure,window]=controls.map(id=>get(id).value);
   const ids=[...new Set([first,second].filter(Boolean))];
+  get('rank-download').disabled=true;
+  if (!monthly.has(period)) monthly.set(period,await load('month-'+period));
   const entries=await Promise.all(ids.map(async id=>{
     if (!historic.has(id)) historic.set(id,await load(id));
     return [id,historic.get(id)];
   }));
   if (ticket!==revision) return;
+  drawRanking(monthly.get(period),period,measure);
   const months=monthsUntil(index.months,period,window);
   get('status').textContent=index.row_count.toLocaleString('en-CA')+' published rows · '+periodLabel(index.start)+' – '+periodLabel(index.through);
   get('cards').replaceChildren(...entries.map(([id,data])=>card(id,data,period,measure)));
@@ -95,30 +162,36 @@ async function render() {
   get('rows').replaceChildren(...records);
   get('results').hidden=false;
   const url=new URL(location.href);
-  for (const key of controls) url.searchParams.set(key,get(key).value);
+  for (const key of controls) {
+    if (key==='query' && !get(key).value) url.searchParams.delete(key);
+    else url.searchParams.set(key,get(key).value);
+  }
   history.replaceState(null,'',url);
 }
-function reportError(){ get('results').hidden=true; get('status').textContent='This edition could not be loaded. Reload to try again or use the federal CSV linked in the guide.'; }
+function reportError(){ get('rank-download').disabled=true; get('leaders').replaceChildren(); get('rank-summary').textContent='Ranking unavailable. Reload to retry.'; get('results').hidden=true; get('status').textContent='This edition could not be loaded. Reload to try again or use the federal CSV linked in the guide.'; }
 async function start() {
   index=await load('index');
   option('second','','No comparison');
   const programs=Object.entries(index.programs).sort((a,b)=>a[1].localeCompare(b[1])||a[0].localeCompare(b[0]));
   for (const [key,name] of programs) for (const id of ['first','second']) option(id,key,name+' · '+key);
   for (const month of [...index.months].reverse()) option('period',month,periodLabel(month));
-  const defaults={first:'014-3020000000',second:'014-3030000000',period:index.through,measure:'count',window:'24'};
+  const defaults={first:'014-3020000000',second:'014-3030000000',period:index.through,measure:'count',window:'24',order:'high',limit:'10',minimum:'0'};
   const requested=new URLSearchParams(location.search);
   for (const id of controls) {
     const input=get(id), value=requested.get(id);
+    if (id==='query') {
+      input.value=(value||'').slice(0,input.maxLength);
+      input.addEventListener('input',()=>render().catch(reportError));
+      continue;
+    }
     input.value=[...input.options].some(o=>o.value===value)?value:defaults[id];
     input.addEventListener('change',()=>render().catch(reportError));
   }
   get('edition').textContent='Retrieved '+index.retrieved+' · '+index.program_count+' department and product combinations. The CSV row numbers refer to this source edition.';
   get('csvsource').href=index.source; get('guide').href=index.definitions;
   await render();
+  if (location.hash==='#compare') get('compare').scrollIntoView();
 }
-get('download').addEventListener('click',()=>{
-  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-  const a=element('a'); a.href=url;a.download='paper-cheques-'+get('period').value+'.csv';a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-});
+get('download').addEventListener('click',()=>download(csv,'paper-cheques-'+get('period').value+'.csv'));
+get('rank-download').addEventListener('click',()=>download(rankCSV,'cheque-ranking-'+get('period').value+'-'+get('measure').value+'.csv'));
 start().catch(reportError);

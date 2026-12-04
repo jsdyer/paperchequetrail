@@ -2,10 +2,10 @@
 
 [Open the payment ledger](https://coolcode.ca/paperchequetrail/)
 
-Compare any two federal department and payment-product combinations by month. The ledger opens with Old Age Security and the Canada Pension Plan. Choose cheque counts, cheque value in Canadian dollars, the fraction of payments issued by cheque, or the fraction of their dollar value.
+[See the latest top 20](https://coolcode.ca/paperchequetrail/rankings/) or rank any month on the interactive ledger. Compare any two federal department and payment-product combinations by month. The comparison opens with Old Age Security and the Canada Pension Plan. Choose cheque counts, cheque value in Canadian dollars, the fraction of payments issued by cheque, or the fraction of their dollar value.
 
 <!-- coolcode:guide -->
-In October 2026, Old Age Security issued 172,555 cheques among 7,554,966 payments. Switch to count share to see 2.28%, compare it with CPP and open the monthly values for the source row behind either figure.
+Rank programs by cheque count, value or share. Choose the top 10, top 20 or every result, then select a program to chart its history. In October 2026, Old Age Security issued 172,555 cheques among 7,554,966 payments. Switch to count share to see 2.28%, compare it with CPP and open the monthly values for the source row behind either figure.
 <!-- /coolcode:guide -->
 
 ## Reading the results
@@ -14,6 +14,8 @@ Each published record represents one department, one payment product and one fis
 
 Cheque count share divides cheque count by all payment counts in the same record. Value share uses the corresponding dollar amounts. A published zero is distinct from an unavailable month or an undefined share with a zero denominator. A record measures payments issued. The file cannot identify a unique recipient, a delivery date or when a cheque was cashed. The product dictionary also identifies electronic debit products in some other categories.
 
+Sort either way, search by name or code and set a minimum number of payments to put small programs in context. Equal values share a rank. The display limit counts rows, so a tie can extend past the last visible row. Missing measures are excluded and reported zeros remain eligible. Download the visible ranking as CSV.
+
 Each record links to its row number in the published CSV. Download the selected series to keep the record numbers, fiscal periods, exact integer cents, counts and program identifiers. The current view can be shared by copying its URL. The comparison loads from the project's own static files.
 
 ## Sources and maintenance
@@ -21,6 +23,8 @@ Each record links to its row number in the published CSV. Download the selected 
 [Government of Canada — Domestic Payments](https://open.canada.ca/data/en/dataset/e19d7468-6f95-475a-bcfc-4141cad76268) · [Download the CSV](https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/domestiquespaie-domesticpay/domestiquespaie-domesticpay.csv) · [Payment-product definitions](https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/domestiquespaie-domesticpay/soutien-support-eng.html) · [Parliamentary written question Q-663](https://www.ourcommons.ca/written-questions/45-1/Q-663).
 
 The launch edition contains 20,677 source rows, 243 department/product combinations and 103 calendar months from April 2018 through October 2026. The app displays the current edition’s dates. Source row numbers can move in later versions. The index publishes a SHA-256 digest of the federal CSV.
+
+The build generates one ranking file per month, a static latest-month page covering all four measures and a sitemap. These update with the ordinary refresh.
 
 A monthly GitHub Actions job retrieves both federal files, validates the schema, unique keys, fiscal intervals and payment-method totals, saves the validated edition and deploys it. The compressed source snapshot is versioned so checks and ordinary builds work offline. A failed import stops deployment.
 

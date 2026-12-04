@@ -1,14 +1,16 @@
 {
   "id": "paperchequetrail",
   "title": "Paper Cheque Trail",
-  "description": "Compare the number, value and share of paper cheques issued by Canadian federal programs each month.",
+  "description": "Rank Canadian federal programs by monthly cheque count, value or share and compare two payment histories.",
   "category": "explorers",
   "tags": [
     "cheques",
     "direct deposit",
     "Receiver General",
     "OAS",
-    "Canada Pension Plan"
+    "Canada Pension Plan",
+    "payment rankings",
+    "paper payments"
   ],
   "icon": "landmark",
   "url": "/paperchequetrail/",

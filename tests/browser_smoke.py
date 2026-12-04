@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import os
 import shutil
 import tempfile
 import threading
@@ -24,13 +25,35 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
+                browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/?period=2026-10")
                 page.wait_for_selector("#results:visible")
                 assert "172,555" in page.locator(".card").first.inner_text()
+                assert page.locator('#leaders li').count()==10
+                assert '172,555' in page.locator('#leaders li').first.inner_text()
+                page.select_option('#limit','20')
+                assert page.locator('#leaders li').count()==20
+                page.select_option('#order','low')
+                assert page.locator('#leaders strong').first.inner_text()=='0'
+                page.select_option('#order','high')
+                page.fill('#query','pension')
+                page.reload()
+                page.wait_for_selector('#leaders li')
+                assert page.input_value('#query')=='pension'
+                assert 'Canada Pension Plan' in page.locator('#leaders li').first.inner_text()
+                page.locator('.program').first.click()
+                assert 'Canada Pension Plan' in page.locator('.card').first.inner_text()
+                page.fill('#query','not-a-program')
+                assert page.locator('#rank-download').is_disabled()
+                page.fill('#query','')
+                page.locator('.program').first.click()
+                page.locator('.against').nth(1).click()
+                with page.expect_download() as report:
+                    page.click('#rank-download')
+                assert len(report.value.path().read_text().splitlines())==21
                 page.select_option("#measure", "share")
                 page.wait_for_function("document.querySelector('.big').textContent === '2.28%'")
                 page.select_option("#second", "")
@@ -44,6 +67,17 @@ def main():
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "mobile.png"))
+                page.select_option('#measure','amount')
+                page.select_option('#minimum','1000')
+                page.select_option('#limit','all')
+                assert page.locator('#leaders li').count()>20
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                page.select_option('#period','2018-04')
+                page.wait_for_function("document.querySelector('#rank-summary').textContent.includes('April 2018')")
+                plain=browser.new_page(java_script_enabled=False,viewport={'width':320,'height':720})
+                plain.goto(f'http://127.0.0.1:{server.server_port}/example-tool/rankings/')
+                assert plain.locator('tbody tr').count()==80
+                assert plain.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: published OAS row, comparison, share, export and mobile layout")

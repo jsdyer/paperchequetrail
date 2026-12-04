@@ -13,3 +13,16 @@ test('Historical cut-off and quoting',()=>{
   assert.deepEqual(monthsUntil(['2025-08','2025-09','2025-10'],'2025-09','1'),['2025-09']);
   assert.equal(csvCell('a"b'),'"a""b"');
 });
+
+import {ranked} from '../web/model.mjs';
+test('ranking keeps zeros, filters absent shares, preserves ties and uses unrounded values',()=>{
+  const names={a:'Pension',b:'Pension',c:'Other',d:'Small'};
+  const rows={a:[...oas],b:[...oas],c:Array(13).fill(0),d:[...oas]};
+  rows.d[3]=1;rows.d[11]=1;
+  assert.deepEqual(ranked(rows,names,'count').map(x=>[x.id,x.rank]),[['a',1],['b',1],['d',3],['c',4]]);
+  assert.deepEqual(ranked(rows,names,'share').map(x=>x.id),['d','a','b']);
+  assert.equal(ranked(rows,names,'count','low')[0].value,0);
+  assert.equal(ranked(rows,names,'share','high','PENSION',1000).length,2);
+  rows.b[12]++;
+  assert.equal(ranked(rows,names,'valueShare')[0].id,'b');
+});

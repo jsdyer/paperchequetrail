@@ -89,3 +89,4 @@ def write_site(archive, target):
     target.mkdir(parents=True, exist_ok=True)
     for name, value in [('index', data['index']), *data['series'].items()]:
         (target / (name + '.json')).write_text(json.dumps(value, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    return data
