@@ -8,6 +8,10 @@
 Rank programs by cheque count, value or share. Choose the top 10, top 20 or every result, then select a program to chart its history. In October 2026, Old Age Security issued 172,555 cheques among 7,554,966 payments. Switch to count share to see 2.28%, compare it with CPP and open the monthly values for the source row behind either figure.
 <!-- /coolcode:guide -->
 
+The cheque at the top shows the first matching row in the current sort order. Choose **View history** to chart that program. Use the arrows beside the month to step through the edition or **Latest** to return to its last month. **Clear search & minimum** keeps your month, measure, order and display limit.
+
+Change the month or measure directly above the program selectors to update both the ranking and the comparison. Tap the chart or use the slider and its arrow keys to read exact monthly figures for either series. Inspecting a point leaves the selected period, shared URL and CSV downloads unchanged.
+
 ## Reading the results
 
 Each published record represents one department, one payment product and one fiscal month. April is month 1. The page preserves department numbers and product codes, including leading zeros, and follows the federal product dictionary where a name is available. The picker includes every combination in the edition, including discontinued and short-lived series.

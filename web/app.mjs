@@ -22,10 +22,15 @@ function svg(tag, attrs, text) {
   if (text !== undefined) node.textContent = text;
   return node;
 }
-function trend(months, entries, measure) {
-  const plot = svg('svg',{viewBox:'0 0 760 205',role:'img','aria-label':labels[measure]+' by month. Values and source rows appear in the following table.'});
+// Lay out the chart in CSS pixels on small screens so the axis labels stay readable.
+let reflowChart;
+const chartWidth=()=>Math.max(260,Math.min(760,get('chart').clientWidth));
+window.addEventListener('resize',()=>reflowChart?.());
+function trend(months, entries, measure, selected=months.length-1) {
+  const width=chartWidth();
+  const plot = svg('svg',{viewBox:'0 0 '+width+' 205',role:'img','aria-label':labels[measure]+' by month. Values and source rows appear in the following table.'});
   const values = entries.flatMap(([,rows]) => months.map(m => metric(rows[m],measure))).filter(v => v !== null);
-  const ceiling = Math.max(1,...values), left=63, right=747, top=12, bottom=171;
+  const ceiling = Math.max(1,...values), left=63, right=width-13, top=12, bottom=171;
   const x = i => left+(right-left)*i/Math.max(1,months.length-1);
   const y = v => bottom-(bottom-top)*v/ceiling;
   for (const v of [0,ceiling/2,ceiling]) {
@@ -41,13 +46,45 @@ function trend(months, entries, measure) {
       if (v===null) { connected=false; return; }
       path+=(connected?'L':'M')+x(i)+' '+y(v)+' ';
       connected=true;
-      const point=svg('circle',{cx:x(i),cy:y(v),r:2.1,fill:colour});
+      const point=svg('circle',{cx:x(i),cy:y(v),r:Math.min(2.1,(right-left)/months.length*.5),fill:colour});
       point.append(svg('title',{},month+' · '+format(v,measure)));
       plot.append(point);
     });
     plot.append(svg('path',{d:path,fill:'none',stroke:colour,'stroke-width':2.25,'stroke-dasharray':seriesIndex?'6 3':'none'}));
   });
-  plot.append(svg('text',{x:left,y:198,fill:'#46574e','font-size':14},months[0]),svg('text',{x:right,y:198,'text-anchor':'end',fill:'#46574e','font-size':14},months.at(-1)));
+  const slider=get('inspect');
+  slider.max=months.length-1;
+  slider.disabled=months.length===1;
+  slider.value=selected;
+  reflowChart=()=>{
+    if (width!==chartWidth()) trend(months,entries,measure,slider.valueAsNumber);
+  };
+  const mark=svg('line',{y1:top,y2:bottom,stroke:'#254844','stroke-width':1.6,'stroke-dasharray':'2 3','pointer-events':'none'});
+  plot.append(mark);
+  function inspect() {
+    const i=slider.valueAsNumber, month=months[i];
+    mark.setAttribute('x1',x(i));
+    mark.setAttribute('x2',x(i));
+    get('inspect-month').textContent=periodLabel(month);
+    const values=entries.map(([id,rows])=>{
+      const line=element('div',index.programs[id]+' · '+id.split('-')[0]);
+      line.append(element('strong',format(metric(rows[month],measure),measure)));
+      return line;
+    });
+    get('inspect-values').replaceChildren(...values);
+    slider.setAttribute('aria-valuetext',[periodLabel(month),...entries.map(([id,rows])=>
+      index.programs[id]+' '+format(metric(rows[month],measure),measure))].join(', '));
+  }
+  slider.oninput=inspect;
+  plot.onclick=event=>{
+    // Convert a tap from CSS pixels into chart units, including any SVG letterboxing.
+    const position=new DOMPoint(event.clientX,event.clientY).matrixTransform(plot.getScreenCTM().inverse());
+    slider.value=Math.round((position.x-left)/(right-left)*(months.length-1));
+    inspect();
+  };
+  inspect();
+  plot.append(svg('text',{x:left,y:198,fill:'#46574e','font-size':14},months[0]));
+  if (months.length>1) plot.append(svg('text',{x:right,y:198,'text-anchor':'end',fill:'#46574e','font-size':14},months.at(-1)));
   get('chart').replaceChildren(plot);
 }
 function sourceLink(row) {
@@ -71,10 +108,24 @@ function download(text, name) {
   const a=element('a'); a.href=url; a.download=name; a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+function showFirst(item,period,measure) {
+  // Keep the space for the slip while typing, even for an empty ranking.
+  get('slip').hidden=false;
+  const {id,value}=item || {};
+  get('slip-date').dateTime=period;
+  get('slip-date').textContent=periodLabel(period);
+  get('slip-name').textContent=item?index.programs[id]:'No matching rows';
+  get('slip-unit').textContent=labels[measure]+(measure==='amount'?' (CAD)':'');
+  get('slip-value').textContent=item?format(value,measure):'—';
+  get('slip-code').textContent=id || '';
+  get('slip-open').hidden=!item;
+  get('slip-open').onclick=item?()=>chooseProgram('first',id):null;
+}
 function drawRanking(rows,period,measure) {
   const order=get('order').value, limit=get('limit').value;
   const matches=ranked(rows,index.programs,measure,order,get('query').value,Number(get('minimum').value));
   const shown=limit==='all'?matches:matches.slice(0,Number(limit));
+  showFirst(shown[0],period,measure);
   const money=measure==='amount'||measure==='valueShare';
   const share=measure==='share'||measure==='valueShare';
   const ceiling=share?100:Math.max(0,...shown.map(x=>x.value));
@@ -131,8 +182,15 @@ async function chooseProgram(slot,id) {
 async function render() {
   const ticket=++revision;
   const [first,second,period,measure,window]=controls.map(id=>get(id).value);
+  get('compare-month').value=period;
+  get('compare-measure').value=measure;
+  get('earlier').disabled=period===index.start;
+  get('later').disabled=get('latest').disabled=period===index.through;
+  get('clear-filters').disabled=!get('query').value && get('minimum').value==='0';
   const ids=[...new Set([first,second].filter(Boolean))];
   get('rank-download').disabled=true;
+  get('download').disabled=true;
+  get('slip-open').disabled=true;
   if (!monthly.has(period)) monthly.set(period,await load('month-'+period));
   const entries=await Promise.all(ids.map(async id=>{
     if (!historic.has(id)) historic.set(id,await load(id));
@@ -144,7 +202,6 @@ async function render() {
   get('status').textContent=index.row_count.toLocaleString('en-CA')+' published rows · '+periodLabel(index.start)+' – '+periodLabel(index.through);
   get('cards').replaceChildren(...entries.map(([id,data])=>card(id,data,period,measure)));
   get('legend').replaceChildren(...ids.map(id=>element('span',index.programs[id]+' · '+id.split('-')[0])));
-  trend(months,entries,measure);
   const head=element('tr');head.append(element('th','Month'),...ids.map(id=>element('th',index.programs[id]+' · '+id.split('-')[0])));
   get('theads').replaceChildren(head);
   const lines=[['Calendar month','Department','Product code','Program','Fiscal year','Fiscal month','Source CSV row','Total payments','Total cents CAD','Cheque count','Cheque cents CAD',labels[measure]]];
@@ -161,6 +218,9 @@ async function render() {
   csv=lines.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n';
   get('rows').replaceChildren(...records);
   get('results').hidden=false;
+  trend(months,entries,measure);
+  get('slip-open').disabled=false;
+  get('download').disabled=false;
   const url=new URL(location.href);
   for (const key of controls) {
     if (key==='query' && !get(key).value) url.searchParams.delete(key);
@@ -168,7 +228,7 @@ async function render() {
   }
   history.replaceState(null,'',url);
 }
-function reportError(){ get('rank-download').disabled=true; get('leaders').replaceChildren(); get('rank-summary').textContent='Ranking unavailable. Reload to retry.'; get('results').hidden=true; get('status').textContent='This edition could not be loaded. Reload to try again or use the federal CSV linked in the guide.'; }
+function reportError(){ get('slip').hidden=true; get('rank-download').disabled=true; get('leaders').replaceChildren(); get('rank-summary').textContent='Ranking unavailable. Reload to retry.'; get('results').hidden=true; get('status').textContent='This edition could not be loaded. Reload to try again or use the federal CSV linked in the guide.'; }
 async function start() {
   index=await load('index');
   option('second','','No comparison');
@@ -187,6 +247,26 @@ async function start() {
     input.value=[...input.options].some(o=>o.value===value)?value:defaults[id];
     input.addEventListener('change',()=>render().catch(reportError));
   }
+  for (const [control,mirror] of [['period','compare-month'],['measure','compare-measure']]) {
+    get(mirror).replaceChildren(...[...get(control).options].map(o=>o.cloneNode(true)));
+    get(mirror).onchange=()=>{
+      get(control).value=get(mirror).value;
+      render().catch(reportError);
+    };
+  }
+  for (const [id,step] of [['earlier',1],['later',-1],['latest',0]]) {
+    get(id).onclick=()=>{
+      const calendar=get('period');
+      calendar.selectedIndex=step?calendar.selectedIndex+step:0;
+      render().catch(reportError);
+    };
+  }
+  get('clear-filters').onclick=()=>{
+    get('query').value='';
+    get('minimum').value='0';
+    get('query').focus();
+    render().catch(reportError);
+  };
   get('edition').textContent='Retrieved '+index.retrieved+' · '+index.program_count+' department and product combinations. The CSV row numbers refer to this source edition.';
   get('csvsource').href=index.source; get('guide').href=index.definitions;
   await render();

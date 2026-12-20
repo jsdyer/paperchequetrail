@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="72" viewBox="0 0 240 72">
+  <defs>
+    <path id="wave" d="M-120 0c40-38 80-38 120 0s80 38 120 0 80-38 120 0 80 38 120 0"/>
+    <g id="band">
+      <use href="#wave"/>
+      <use href="#wave" y="6"/>
+      <use href="#wave" y="12"/>
+      <use href="#wave" y="18"/>
+      <use href="#wave" y="24"/>
+      <use href="#wave" y="30"/>
+    </g>
+    <g id="veil">
+      <use href="#band" y="-30"/>
+      <use href="#band" y="6"/>
+      <use href="#band" y="42"/>
+      <use href="#band" y="78"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="#84b29c" stroke-width=".65">
+    <use href="#veil"/>
+    <use href="#veil" transform="rotate(180 120 36) scale(1 -1) translate(0 -72)"/>
+  </g>
+</svg>

@@ -32,6 +32,14 @@ def main():
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/?period=2026-10")
                 page.wait_for_selector("#results:visible")
                 assert "172,555" in page.locator(".card").first.inner_text()
+                assert page.locator('#slip-value').inner_text() == '172,555'
+                page.click('#earlier')
+                page.wait_for_function("document.querySelector('#slip-date').dateTime === '2026-09'")
+                assert page.input_value('#compare-month') == '2026-09'
+                page.click('#later')
+                page.wait_for_function("document.querySelector('#slip-date').dateTime === '2026-10'")
+                page.click('#slip-open')
+                assert page.locator('#compare').evaluate('e => e === document.activeElement')
                 assert page.locator('#leaders li').count()==10
                 assert '172,555' in page.locator('#leaders li').first.inner_text()
                 page.select_option('#limit','20')
@@ -48,13 +56,26 @@ def main():
                 assert 'Canada Pension Plan' in page.locator('.card').first.inner_text()
                 page.fill('#query','not-a-program')
                 assert page.locator('#rank-download').is_disabled()
-                page.fill('#query','')
+                assert not page.locator('#slip-open').is_visible()
+                page.select_option('#minimum', '1000')
+                page.click('#clear-filters')
+                assert not page.input_value('#query')
+                assert page.input_value('#minimum') == '0'
+                assert page.locator('#slip-open').is_visible()
                 page.locator('.program').first.click()
                 page.locator('.against').nth(1).click()
                 with page.expect_download() as report:
                     page.click('#rank-download')
                 assert len(report.value.path().read_text().splitlines())==21
-                page.select_option("#measure", "share")
+                page.select_option("#compare-measure", "share")
+                assert page.input_value('#measure') == 'share'
+                assert page.locator('#inspect-values strong').first.inner_text() == '2.28%'
+                page.locator('#inspect').press('ArrowLeft')
+                assert page.locator('#inspect-month').inner_text() == 'September 2026'
+                assert page.input_value('#period') == '2026-10'
+                page.locator('#chart svg').click(position={'x': 4, 'y': 40})
+                assert page.input_value('#inspect') == '0'
+                assert page.input_value('#compare-month') == '2026-10'
                 page.wait_for_function("document.querySelector('.big').textContent === '2.28%'")
                 page.select_option("#second", "")
                 page.wait_for_function("document.querySelectorAll('.card').length === 1")
@@ -66,14 +87,23 @@ def main():
                 page.screenshot(path=str(screenshots / "desktop.png"))
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                page.wait_for_function("document.querySelector('#chart svg').viewBox.baseVal.width <= 390")
                 page.screenshot(path=str(screenshots / "mobile.png"))
                 page.select_option('#measure','amount')
                 page.select_option('#minimum','1000')
                 page.select_option('#limit','all')
                 assert page.locator('#leaders li').count()>20
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-                page.select_option('#period','2018-04')
+                page.select_option('#compare-month','2018-04')
+                assert page.input_value('#period') == '2018-04'
                 page.wait_for_function("document.querySelector('#rank-summary').textContent.includes('April 2018')")
+                assert page.locator('#earlier').is_disabled()
+                assert page.locator('#inspect').is_disabled()
+                page.click('#latest')
+                page.wait_for_function("document.querySelector('#inspect').max === '23'")
+                assert page.locator('#later').is_disabled()
+                assert not page.locator('#inspect').is_disabled()
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 plain=browser.new_page(java_script_enabled=False,viewport={'width':320,'height':720})
                 plain.goto(f'http://127.0.0.1:{server.server_port}/example-tool/rankings/')
                 assert plain.locator('tbody tr').count()==80
