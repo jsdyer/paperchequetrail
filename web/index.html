@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{{DESCRIPTION}}"><title>Canadian Federal Cheque Payment Statistics · CoolCode</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs?v=ledger2"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/paperchequetrail/">
+<link rel="icon" href="./post.svg">
+<script type="module" src="./mail.mjs"></script>
 </head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to ledger</a>
 <header><nav><a href="https://coolcode.ca/">← CoolCode</a><a href="{{SOURCE_URL}}">Source &amp; guide</a></nav>
@@ -10,6 +12,7 @@
     <h1>{{TITLE}}</h1>
     <p class="lead">Which federal programs still issue paper cheques? Rank them by month or compare two payment histories.</p>
     <p role="status" id="status">Opening the payment ledger…</p>
+    <a class="postJump" href="#mail">✉ Return to sender · After the cheque goes out ↓</a>
   </div>
   <div class="slip" id="slip" hidden>
     <div class="stub" aria-hidden="true">Domestic payments</div>
@@ -61,5 +64,32 @@
 <button id="download" type="button">Download selected history (.csv)</button></section>
 <section class="sheet"><h2>How to read this ledger</h2><p>Count share divides the number of cheques issued by all domestic payments for that department and product in the same month. Value share uses the Canadian-dollar amounts. A person can receive several payments. Delivery and cashing dates are outside this file.</p><p>A fiscal year begins in April. October is fiscal month 7. Codes keep similarly named products and departments separate. An absent row is shown as unavailable. A published zero is shown as zero.</p>
 <p id="edition"></p><p><a id="csvsource">Domestic payments CSV</a> · <a id="guide">Product codes &amp; definitions</a> · <a href="https://www.ourcommons.ca/written-questions/45-1/Q-663">Parliamentary question Q-663</a></p></section></div>
+<section class="sheet" id="mail" aria-labelledby="mail-title">
+<div class="sectionhead"><h2 id="mail-title">Return to sender</h2><a href="#ranking">Back to issuance ↑</a></div>
+<p>What happened after Ottawa issued a cheque? Open a program’s mail tray to see payment attempts recorded by the Receiver General.</p>
+<div id="mail-filters" hidden>
+  <div class="controls">
+    <label>Fiscal year<select id="mail-year"></select></label>
+    <label>Payment scope<select id="mail-scope"><option value="domestic">Domestic</option><option value="foreign">Foreign</option></select></label>
+    <label>Program across departments<select id="mail-product"></select></label>
+    <label>Measure<select id="mail-unit"><option value="0">Cheque count</option><option value="1">Face value (CAD)</option></select></label>
+  </div>
+  <p id="mail-unavailable" role="status" hidden>This program has no rows here. Showing all programs instead.</p><div id="mail-presets"><button value="all">All programs</button> <button value="4332300000">GST/HST credits</button> <button value="4310000430">T1 refunds</button></div>
+</div>
+<p id="mail-period" role="status">In 2025–26, the Receiver General recorded 415,496 domestic cheque returns.</p>
+<div id="mail-output" hidden>
+  <div id="mail-totals"></div>
+  <p id="mail-scale" class="fine"></p>
+  <div id="mail-months" aria-label="Payment attempts by month" role="group"></div>
+  <div class="mail-read" aria-live="polite"><strong id="mail-month"></strong><p id="mail-reading"></p></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="CSV records for the selected month">
+    <table><thead><tr><th>CSV row</th><th>Dept.</th><th>Product</th><th>Returned</th><th>Cancelled</th><th>Reproduced</th><th>Duplicated</th></tr></thead><tbody id="mail-rows"></tbody></table>
+  </div>
+  <button id="mail-save">Download fiscal selection (.csv)</button>
+</div>
+<p>Returned cheques went back to the issuer. Cancelled cheques were stopped by the issuer. A reproduced cheque is another attempt after delivery failed. A duplicate is another attempt when the earlier payment has yet to come back.</p>
+<p class="fine">Totals sum the matching cheque volume or amount fields across all departments. April is fiscal month 1. The CSV header counts as row 1. One obligation can involve several attempts. These totals cannot establish a loss, an outstanding balance or a return rate. Keep them separate from the issuance file above.</p>
+<p id="mail-stamp" class="fine"></p><p><a href="https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/presemission-postissue/presemission-postissue.csv">Post-issue CSV</a> · <a href="https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/presemission-postissue/soutien-support-eng.html">Payment products</a> · <a href="https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/SGBT-BCMS-dd.xml">Status dictionary (XML)</a> · <a href="https://open.canada.ca/data/en/dataset/54a335e7-13d1-4ccd-babf-f83f7248a4ca">Open Government Licence – Canada</a></p>
+</section>
 <noscript>Read the <a href="./rankings/">latest rankings</a> without JavaScript, or download the <a href="https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/domestiquespaie-domesticpay/domestiquespaie-domesticpay.csv">domestic payments CSV</a>.</noscript></main><footer><p><a href="https://coolcode.ca/report/?tool=paperchequetrail" referrerpolicy="no-referrer">Report an issue</a></p></footer>
 </body></html>

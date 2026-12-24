@@ -1,7 +1,7 @@
 {
   "id": "paperchequetrail",
   "title": "Paper Cheque Trail",
-  "description": "Rank Canadian federal programs by monthly cheque count, value or share and compare two payment histories.",
+  "description": "Compare monthly federal cheque payments and see how many cheques were returned, cancelled or issued again.",
   "category": "explorers",
   "tags": [
     "cheques",
@@ -10,7 +10,10 @@
     "OAS",
     "Canada Pension Plan",
     "payment rankings",
-    "paper payments"
+    "paper payments",
+    "returned cheques",
+    "post-issue payments",
+    "payment attempts"
   ],
   "icon": "landmark",
   "url": "/paperchequetrail/",
@@ -19,7 +22,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "The Receiver General publishes monthly domestic payment counts and amounts by department, product and payment method.",
+    "detail": "The Receiver General reports domestic issuance and, separately, domestic and foreign payment attempts by month, department and product.",
     "cadence": "Monthly",
     "probes": [
       {

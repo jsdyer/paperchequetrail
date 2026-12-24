@@ -217,3 +217,35 @@ footer { text-align:center }
   #leaders .program,.against { min-height:2.75rem }
   .result strong { font-size:1.1rem }
 }
+
+.postJump{font-weight:750;color:#853822}
+#mail{margin-top:2rem;border-top:9px solid;border-image:repeating-linear-gradient(125deg,#9b412e 0 18px,#fff 18px 30px,#175468 30px 48px,#fff 48px 60px) 10}
+#mail .controls{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,2fr) minmax(0,1.2fr);align-items:end;padding-bottom:6px}
+#mail select{width:100%}
+#mail-presets button{margin:5px 0;font-size:.9rem;padding:7px 12px}
+#mail-period{font-weight:700;margin:14px 0}
+#mail-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:15px 0}
+.type0{--mail:#93372d}.type1{--mail:#215369}.type2{--mail:#26603e}.type3{--mail:#684c8e}
+.postmark{color:var(--mail);padding:10px;text-align:center;border:4px double currentColor;display:grid;border-radius:4px;overflow-wrap:anywhere;font:600 .82rem ui-monospace,monospace;letter-spacing:.04em}
+.postmark span{text-transform:uppercase}
+.postmark strong{font:700 clamp(.96rem,1.5vw,1.32rem) system-ui,sans-serif;letter-spacing:-.035em}
+#mail-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px}
+#mail-months button{font-size:.88rem;display:grid;background:transparent;color:var(--ink);border:2px solid transparent;padding:4px;margin:0}
+#mail-months button[aria-pressed=true],#mail-months button:hover{border-color:#295e4e;background:#f4e7c5}
+.letters{height:145px;display:flex;align-items:end;gap:2px;justify-content:center;border-bottom:1px solid var(--quiet);background:repeating-linear-gradient(#64735b22 0 1px,transparent 1px 25%)}
+.letters span{background:var(--mail);width:22%;border-radius:2px 2px 0 0}
+.mail-read{border-left:4px solid #93372d;padding:10px 14px;margin:15px 0;background:#f5edda}
+.mail-read p{margin:0}
+#mail .scroll{max-height:13rem;overflow:auto}
+#mail-save{margin:15px 0}
+@media(max-width:840px){#mail .controls,#mail-totals{grid-template-columns:repeat(2,minmax(0,1fr))}#mail-months{grid-template-columns:repeat(6,minmax(0,1fr))}.letters{height:92px}}
+@media(max-width:530px){#mail .controls{grid-template-columns:1fr}#mail-totals{gap:5px}.postmark{padding:6px 1px;font-size:.72rem}.postmark strong{font-size:.85rem}#mail-months button{padding:2px}}
+@media(max-width:370px){#mail-totals{grid-template-columns:1fr}.postmark{display:flex;align-items:center;justify-content:space-between;padding:6px}}
+@media(min-width:345px) and (max-width:530px){
+#mail .controls{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px;padding-top:0}
+#mail select{font-size:.91rem;padding:9px 5px}
+#mail .controls label:nth-child(3),#mail .controls label:nth-child(4){grid-column:1/-1}
+#mail-presets button{padding:7px;font-size:.79rem}
+#mail .sectionhead h2{margin-bottom:3px}
+#mail-period{font-size:.9rem;margin:8px 0}
+}

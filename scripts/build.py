@@ -54,6 +54,8 @@ def build(root=ROOT):
         from ledger import write_site
         from rankings import publish
         publish(stage, write_site(root / "data/edition.json.gz", stage / "data"))
+        import postissue
+        postissue.publish(root / 'data/postissue.json.gz', stage / 'postissue')
         index = stage / "index.html"
         page = index.read_text(encoding="utf-8")
         for token, key in {"TITLE": "title", "DESCRIPTION": "description", "TOOL_ID": "id", "SOURCE_URL": "source"}.items():

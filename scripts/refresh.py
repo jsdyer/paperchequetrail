@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 from urllib.request import Request, urlopen
+import postissue
 from ledger import CSV_URL, GUIDE_URL, edition
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,9 +24,13 @@ def main():
         prev = json.loads(gzip.decompress(target.read_bytes()))['index']
         if index['start'] > prev['start'] or index['through'] < prev['through']:
             raise ValueError('The new source lost historical coverage. Review before replacing the edition.')
+    mail = ROOT / 'data' / 'postissue.json.gz'
+    pending = postissue.prepare(download(postissue.CSV_URL), download(postissue.GUIDE_URL),
+                                index['retrieved'], mail)
     temporary = target.with_suffix('.tmp')
     temporary.write_bytes(gzip.compress(json.dumps(data, ensure_ascii=False, separators=(',', ':')).encode(), mtime=0))
     temporary.replace(target)
+    pending.replace(mail)
     print(f"{index['row_count']} rows through {index['through']}")
 
 if __name__ == '__main__':

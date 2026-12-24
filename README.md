@@ -6,6 +6,7 @@
 
 <!-- coolcode:guide -->
 Rank programs by cheque count, value or share. Choose the top 10, top 20 or every result, then select a program to chart its history. In October 2026, Old Age Security issued 172,555 cheques among 7,554,966 payments. Switch to count share to see 2.28%, compare it with CPP and open the monthly values for the source row behind either figure.
+Open Return to sender for 2025–26 domestic cheques. GST/HST credits accounted for 105,433 returns. Switch to face value or open a month to check the exact post-issue CSV rows.
 <!-- /coolcode:guide -->
 
 The cheque at the top shows the first matching row in the current sort order. Choose **View history** to chart that program. Use the arrows beside the month to step through the edition or **Latest** to return to its last month. **Clear search & minimum** keeps your month, measure, order and display limit.
@@ -41,3 +42,9 @@ GitHub Actions schedules refreshes through [pages.yml](.github/workflows/pages.y
 
 The [CoolCode VPS watchdog](https://github.com/jsdyer/jsdyer.github.io/tree/main/services/refresh-watchdog) checks the central registry every five minutes. With GitHub App access, it can request an overdue run through GitHub Actions after a grace period. A dispatch alone does not confirm publication. Compare the [run history](https://github.com/jsdyer/paperchequetrail/actions) with the [published freshness data](https://coolcode.ca/paperchequetrail/data/index.json).
 <!-- /schedule-reliability -->
+
+## Return to sender
+
+[Open the mail tray](https://coolcode.ca/paperchequetrail/?trayYear=2025-2026#mail). The separate [Receiver General post-issue file](https://open.canada.ca/data/en/dataset/54a335e7-13d1-4ccd-babf-f83f7248a4ca) reports activity on payment attempts. Compare returns, cancellations, reproductions after failed delivery and duplicates where the earlier attempt has yet to return. One payment may have multiple attempts. No return rate or unpaid balance can be inferred by joining these totals to issuance.
+
+`python3 scripts/refresh.py` checks both editions in the existing monthly workflow. Keep the post-issue CSV and product guide URLs in `scripts/postissue.py`. All fiscal years, scopes and product choices derive from the validated data. Run the checks above before committing both archives. The post-issue archive stores its own retrieval date, hashes, integer cents, codes and CSV row numbers. Earlier versions stay in Git. Missing identifiers or loss of prior coverage stop publication. The build splits the data by fiscal year and scope for fast browsing. The fiscal download contains counts and CAD cents across the selected program and scope. Import product and department identifiers as text to preserve leading zeros. The link keeps mail tray filters separately from issuance controls.

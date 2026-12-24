@@ -56,11 +56,11 @@ jobs:
       - name: Save validated source edition
         if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         run: |
-          git add data/edition.json.gz
+          git add data/edition.json.gz data/postissue.json.gz
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m 'Refresh Receiver General domestic payment records'
+            git commit -m 'Refresh Receiver General payments and post-issue records'
             git push origin HEAD:main
           fi
       - name: Save browser screenshots

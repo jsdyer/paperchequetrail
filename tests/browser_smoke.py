@@ -104,6 +104,28 @@ def main():
                 assert page.locator('#later').is_disabled()
                 assert not page.locator('#inspect').is_disabled()
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                page.click('.postJump')
+                page.select_option('#mail-year','2025-2026')
+                page.wait_for_function("document.querySelector('#mail-totals').textContent.includes('415,496')")
+                page.click('#mail-presets button[value="4332300000"]')
+                assert '105,433' in page.inner_text('#mail-totals')
+                page.select_option('#mail-unit','1')
+                assert page.input_value('#mail-product')=='4332300000'
+                page.click('#mail-presets button[value="all"]')
+                assert '$2,376,317,595.35' in page.inner_text('#mail-totals')
+                page.locator('#mail-months button').last.click()
+                assert 'Mar 2026' in page.inner_text('#mail-month')
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                page.reload()
+                page.wait_for_selector('#mail-rows tr')
+                assert 'Mar 2026' in page.inner_text('#mail-month')
+                page.select_option('#mail-scope','foreign')
+                page.wait_for_function("document.querySelector('#mail-period').textContent.startsWith('Foreign')")
+                assert page.locator('#mail-months button').count()==12
+                page.set_viewport_size({"width": 1280, "height": 820})
+                with page.expect_download() as download:
+                    page.click('#mail-save')
+                assert len(download.value.path().read_text().splitlines())==1033
                 plain=browser.new_page(java_script_enabled=False,viewport={'width':320,'height':720})
                 plain.goto(f'http://127.0.0.1:{server.server_port}/example-tool/rankings/')
                 assert plain.locator('tbody tr').count()==80
