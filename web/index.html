@@ -1,11 +1,59 @@
 <!doctype html>
-<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{{DESCRIPTION}}"><title>Canadian Federal Cheque Payment Statistics · CoolCode</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs?v=ledger2"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{{DESCRIPTION}}"><title>Canadian Federal Cheque Payment Statistics · CoolCode</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./piles.css"><script type="module" src="./piles.mjs"></script><script type="module" src="./app.mjs?v=ledger3"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/paperchequetrail/">
 <link rel="icon" href="./post.svg">
 <script type="module" src="./mail.mjs"></script>
 </head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to ledger</a>
-<header><nav><a href="https://coolcode.ca/">← CoolCode</a><a href="{{SOURCE_URL}}">Source &amp; guide</a></nav>
+<header><nav><a href="https://coolcode.ca/">← CoolCode</a><span class="pile-brand">{{TITLE}}</span><a class="pile-jump" href="#ranking">Ledger ↓</a><a class="source-guide" href="{{SOURCE_URL}}">Source &amp; guide</a></nav>
+<script type="application/json" id="pile-data">{{PILE_DATA}}</script>
+<section id="piles" aria-labelledby="pile-title" hidden>
+  <svg width="0" height="0" aria-hidden="true" class="pile-plate">
+    <defs>
+      <!-- One illustrated cheque. Layers convey relative pile size, not individual cheques. -->
+      <g id="cheque-slip" stroke="var(--pen)" stroke-linejoin="round">
+        <path fill="var(--stock)" stroke-width="2" d="M0 0H180V90H0Z"/>
+        <rect x="4" y="4" width="172" height="82" fill="none"/>
+        <g fill="none" stroke-width=".65" opacity=".35">
+          <ellipse cx="61" cy="41" rx="52" ry="23"/>
+          <ellipse cx="61" cy="41" rx="47" ry="26"/>
+          <ellipse cx="61" cy="41" rx="42" ry="29"/>
+          <ellipse cx="61" cy="41" rx="37" ry="32"/>
+          <ellipse cx="61" cy="41" rx="32" ry="35"/>
+        </g>
+        <path fill="var(--pen)" stroke="none" d="M26 9l3 8 4-3-1 11 6-5 1 4 5-1-2 5 2 2-13 8 1 3-5-1v5h-2v-5l-6 1 1-3-12-8 2-2-2-5 5 1 1-4 6 5-1-11 4 3z"/>
+        <path d="M46 17h45M12 51h153M12 64h85M135 16h33" fill="none" stroke-width="2"/>
+        <path d="M46 24h28M46 28h20M46 39h58M112 66h54M112 70h19" fill="none"/>
+        <rect x="114" y="24" width="54" height="19" fill="var(--tint)" stroke-width="1.5"/>
+        <path d="M127 29q-9-4-8 1t6 4q5 4-6 4m4-12v15M110 62q28-17 16-1t16-5q-4 10 8 5t13 1" stroke-width="2" fill="none"/>
+        <path stroke-width="6" stroke-dasharray="2 3 1 2 3 1 2 6 2 1" d="M15 78h83"/>
+      </g>
+    </defs>
+  </svg>
+  <div class="pile-head">
+    <select id="pile-month" aria-label="Cheque month"></select>
+    <span>Domestic cheques · CAD</span>
+  </div>
+  <h2 id="pile-title"></h2>
+  <p id="pile-verdict" role="status"></p>
+  <div id="pile-cards"></div>
+  <div class="pile-tools">
+    <select id="pile-pair" aria-label="Change programs"></select>
+    <button id="pile-next" type="button">Next round →</button>
+  </div>
+  <div class="pile-links">
+    <a id="pile-open">See both histories ↓</a>
+    <a id="pile-source" href="https://open.canada.ca/data/en/dataset/e19d7468-6f95-475a-bcfc-4141cad76268">Receiver General data</a>
+  </div>
+  <div id="pile-year" hidden>
+    <p id="pile-split"></p>
+    <div id="pile-months" role="group" aria-label="Months with a higher cheque total on the left or right"></div>
+    <div class="pile-bottom"><span>Pick a month. Arrows point to the higher total.</span>
+      <button id="pile-replay" type="button">Hide answer</button>
+    </div>
+  </div>
+</section>
+<div data-coolcode-header></div>
 <div class="mast">
   <div class="intro">
     <p class="series">Receiver General for Canada</p>
@@ -91,5 +139,5 @@
 <p class="fine">Totals sum the matching cheque volume or amount fields across all departments. April is fiscal month 1. The CSV header counts as row 1. One obligation can involve several attempts. These totals cannot establish a loss, an outstanding balance or a return rate. Keep them separate from the issuance file above.</p>
 <p id="mail-stamp" class="fine"></p><p><a href="https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/presemission-postissue/presemission-postissue.csv">Post-issue CSV</a> · <a href="https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/presemission-postissue/soutien-support-eng.html">Payment products</a> · <a href="https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/SGBT-BCMS-dd.xml">Status dictionary (XML)</a> · <a href="https://open.canada.ca/data/en/dataset/54a335e7-13d1-4ccd-babf-f83f7248a4ca">Open Government Licence – Canada</a></p>
 </section>
-<noscript>Read the <a href="./rankings/">latest rankings</a> without JavaScript, or download the <a href="https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/domestiquespaie-domesticpay/domestiquespaie-domesticpay.csv">domestic payments CSV</a>.</noscript></main><footer><p><a href="https://coolcode.ca/report/?tool=paperchequetrail" referrerpolicy="no-referrer">Report an issue</a></p></footer>
+<noscript>Read the <a href="./rankings/">latest rankings</a> without JavaScript, or download the <a href="https://donnees-data.tpsgc-pwgsc.gc.ca/ba1/domestiquespaie-domesticpay/domestiquespaie-domesticpay.csv">domestic payments CSV</a>.</noscript></main><footer><p><a href="{{SOURCE_URL}}">Source &amp; guide</a> · <a href="https://coolcode.ca/report/?tool=paperchequetrail" referrerpolicy="no-referrer">Report an issue</a></p></footer>
 </body></html>

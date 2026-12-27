@@ -29,6 +29,52 @@ def main():
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
+                base = f"http://127.0.0.1:{server.server_port}/example-tool/"
+                page.set_viewport_size({"width": 320, "height": 640})
+                page.goto(base)
+                page.wait_for_selector("#pile-small")
+                assert "57" in page.inner_text("#pile-small")
+                assert "166,450" in page.inner_text("#pile-large")
+                assert "Accounts payable" in page.inner_text("#pile-small")
+                assert "Old Age Security" in page.inner_text("#pile-large")
+                assert page.locator(".pile-total").count() == 0
+                assert page.locator("#pile-next").bounding_box()["y"] < 500
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                page.click("#pile-large")
+                assert "other pile" in page.inner_text("#pile-verdict")
+                assert page.url == base + "#piles=july&view=answer"
+                page.reload()
+                page.wait_for_selector(".pile-total")
+                assert page.locator(".pile-total").all_text_contents() == ["$248,138,418.14", "$158,706,329.97"]
+                assert page.locator(".pile-avg").all_text_contents() == ["$4,353,305.58 avg.", "$953.48 avg."]
+                assert "$89,432,088.17" in page.inner_text("#pile-verdict")
+                assert page.locator("#pile-months [aria-pressed=true]").inner_text().startswith("Jul")
+                page.locator("#pile-months button").nth(8).click()
+                assert page.input_value("#pile-month") == "2026-09"
+                assert "Old Age Security" in page.inner_text("#pile-verdict")
+                page.select_option("#pile-month", "2026-07")
+                page.click("#pile-replay")
+                assert page.url == base + "#piles=july&view=play"
+                page.reload()
+                page.locator("#pile-small").press("Enter")
+                assert "Correct!" in page.inner_text("#pile-verdict")
+                page.click("#pile-next")
+                assert page.input_value("#pile-pair") == "pensions"
+                assert page.input_value("#pile-month") == "2026-06"
+                assert page.locator(".pile-total").count() == 0
+                page.select_option("#pile-pair", "insurance")
+                page.select_option("#pile-month", "2020-04")
+                page.click("#pile-small")
+                assert page.url == base + "#piles=2020-04&pair=insurance&view=answer"
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                page.click("#pile-open")
+                page.wait_for_selector("#results:visible")
+                assert not page.is_visible("#piles")
+                assert page.input_value("#period") == "2020-04"
+                assert page.input_value("#first") == "014-4910000000"
+                assert page.input_value("#second") == "122-4332300000"
+                assert page.input_value("#measure") == "amount"
+                page.set_viewport_size({"width": 1280, "height": 1000})
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/?period=2026-10")
                 page.wait_for_selector("#results:visible")
                 assert "172,555" in page.locator(".card").first.inner_text()

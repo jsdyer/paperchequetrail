@@ -179,7 +179,7 @@ async function chooseProgram(slot,id) {
   } catch { reportError(); }
 }
 
-async function render() {
+async function render(preserveLink=false) {
   const ticket=++revision;
   const [first,second,period,measure,window]=controls.map(id=>get(id).value);
   get('compare-month').value=period;
@@ -221,7 +221,9 @@ async function render() {
   trend(months,entries,measure);
   get('slip-open').disabled=false;
   get('download').disabled=false;
+  if (preserveLink) return;
   const url=new URL(location.href);
+  if (url.hash.startsWith('#piles=')) url.hash='';
   for (const key of controls) {
     if (key==='query' && !get(key).value) url.searchParams.delete(key);
     else url.searchParams.set(key,get(key).value);
@@ -269,7 +271,7 @@ async function start() {
   };
   get('edition').textContent='Retrieved '+index.retrieved+' · '+index.program_count+' department and product combinations. The CSV row numbers refer to this source edition.';
   get('csvsource').href=index.source; get('guide').href=index.definitions;
-  await render();
+  await render(true);
   if (location.hash==='#compare') get('compare').scrollIntoView();
 }
 get('download').addEventListener('click',()=>download(csv,'paper-cheques-'+get('period').value+'.csv'));

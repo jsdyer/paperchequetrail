@@ -1,7 +1,7 @@
 {
   "id": "paperchequetrail",
   "title": "Paper Cheque Trail",
-  "description": "Compare monthly federal cheque payments and see how many cheques were returned, cancelled or issued again.",
+  "description": "Guess which pile of federal cheques is worth more, compare monthly totals and explore returned or cancelled cheques.",
   "category": "explorers",
   "tags": [
     "cheques",
@@ -13,7 +13,8 @@
     "paper payments",
     "returned cheques",
     "post-issue payments",
-    "payment attempts"
+    "payment attempts",
+    "quiz"
   ],
   "icon": "landmark",
   "url": "/paperchequetrail/",

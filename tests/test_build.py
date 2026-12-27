@@ -35,6 +35,23 @@ class BuildTests(unittest.TestCase):
         self.assertFalse((self.root / "dist/private.txt").exists())
         self.assertTrue((self.root / "dist/.nojekyll").exists())
 
+    def test_game_matches_published_cheque_columns(self):
+        build(self.root)
+        dist = self.root / "dist"
+        page = (dist / "index.html").read_text()
+        game = json.loads(page.split('id="pile-data">', 1)[1].split('</script>')[0])
+        index = json.loads((dist / "data/index.json").read_text())
+        self.assertEqual(game["retrieved"], index["retrieved"])
+        self.assertEqual(game["series"]["079-4000000000"]["2026-07"][:2], [57, 24813841814])
+        self.assertEqual(game["series"]["014-3020000000"]["2026-07"][:2], [166450, 15870632997])
+        for _, first, second in game["pairs"].values():
+            for code in (first, second):
+                self.assertIn(code, game["names"])
+                rows = json.loads((dist / "data" / f"{code}.json").read_text())
+                self.assertEqual(game["series"][code], {
+                    month: [row[11], row[12], row[0]] for month, row in rows.items()
+                })
+
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")
         with self.assertRaises(ValueError): metadata(self.root)

@@ -218,7 +218,7 @@ footer { text-align:center }
   .result strong { font-size:1.1rem }
 }
 
-.postJump{font-weight:750;color:#853822}
+.postJump{font-weight:750;color:#f5cc8f}
 #mail{margin-top:2rem;border-top:9px solid;border-image:repeating-linear-gradient(125deg,#9b412e 0 18px,#fff 18px 30px,#175468 30px 48px,#fff 48px 60px) 10}
 #mail .controls{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,2fr) minmax(0,1.2fr);align-items:end;padding-bottom:6px}
 #mail select{width:100%}

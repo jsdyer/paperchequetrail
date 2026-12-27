@@ -40,6 +40,30 @@ def metadata(root=ROOT):
     return tool
 
 
+def pile_data(ledger):
+    """Preload just the paper cheque columns so the game needs no extra requests."""
+    pairs = {
+        "paper": ["Payables vs OAS", "079-4000000000", "014-3020000000"],
+        "pensions": ["OAS vs CPP", "014-3020000000", "014-3030000000"],
+        "credits": ["Tax credits", "122-4332300000", "122-4362000000"],
+        "insurance": ["EI vs GST/HST", "014-4910000000", "122-4332300000"],
+    }
+    labels = {
+        "079-4000000000": "Accounts payable",
+        "014-3020000000": "Old Age Security",
+        "014-3030000000": "Canada Pension Plan",
+        "122-4332300000": "GST/HST credits",
+        "122-4362000000": "Ontario Child Benefit",
+        "014-4910000000": "Employment Insurance",
+    }
+    series = {
+        code: {month: [row[11], row[12], row[0]] for month, row in ledger["series"][code].items()}
+        for code in labels
+    }
+    payload = dict(pairs=pairs, names=labels, series=series, retrieved=ledger["index"]["retrieved"])
+    return json.dumps(payload, separators=(",", ":")).replace("<", r"\u003c")
+
+
 def build(root=ROOT):
     tool = metadata(root)
     output = root / "dist"
@@ -53,11 +77,12 @@ def build(root=ROOT):
         shutil.copytree(web, stage)
         from ledger import write_site
         from rankings import publish
-        publish(stage, write_site(root / "data/edition.json.gz", stage / "data"))
+        ledger = write_site(root / "data/edition.json.gz", stage / "data")
+        publish(stage, ledger)
         import postissue
         postissue.publish(root / 'data/postissue.json.gz', stage / 'postissue')
         index = stage / "index.html"
-        page = index.read_text(encoding="utf-8")
+        page = index.read_text(encoding="utf-8").replace("{{PILE_DATA}}", pile_data(ledger))
         for token, key in {"TITLE": "title", "DESCRIPTION": "description", "TOOL_ID": "id", "SOURCE_URL": "source"}.items():
             placeholder = "{{" + token + "}}"
             if placeholder not in page:

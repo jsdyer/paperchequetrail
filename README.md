@@ -1,15 +1,28 @@
 # Paper Cheque Trail
 
-[Open the payment ledger](https://coolcode.ca/paperchequetrail/)
+[Play Which pile is worth more?](https://coolcode.ca/paperchequetrail/#piles=july&view=play) · [Reveal July 2026](https://coolcode.ca/paperchequetrail/#piles=july&view=answer) · [Open the payment ledger](https://coolcode.ca/paperchequetrail/#ranking)
 
 [See the latest top 20](https://coolcode.ca/paperchequetrail/rankings/) or rank any month on the interactive ledger. Compare any two federal department and payment-product combinations by month. The comparison opens with Old Age Security and the Canada Pension Plan. Choose cheque counts, cheque value in Canadian dollars, the fraction of payments issued by cheque, or the fraction of their dollar value.
 
 <!-- coolcode:guide -->
+Which pile is worth more? Pick between 57 accounts payable cheques and 166,450 Old Age Security cheques issued in July 2026. Reveal the totals and average per cheque, then tap September to see the winner change. See both histories opens the exact rows in the ledger.
 Rank programs by cheque count, value or share. Choose the top 10, top 20 or every result, then select a program to chart its history. In October 2026, Old Age Security issued 172,555 cheques among 7,554,966 payments. Switch to count share to see 2.28%, compare it with CPP and open the monthly values for the source row behind either figure.
 Open Return to sender for 2025–26 domestic cheques. GST/HST credits accounted for 105,433 returns. Switch to face value or open a month to check the exact post-issue CSV rows.
 <!-- /coolcode:guide -->
 
-The cheque at the top shows the first matching row in the current sort order. Choose **View history** to chart that program. Use the arrows beside the month to step through the edition or **Latest** to return to its last month. **Clear search & minimum** keeps your month, measure, order and display limit.
+## Which pile is worth more?
+
+Pick a stack to see two domestic cheque totals, their dollar gap and the average per cheque. Choose a different month, change the pair or try **Next round**. The address preserves whether the answer is showing. **Hide answer** restores the question for sharing. Existing links to rankings, comparisons or the mail tray bypass the game.
+
+Each pile covers one department and product. In July 2026, department 079 issued 57 accounts payable cheques worth $248,138,418.14. Department 014 issued 166,450 Old Age Security cheques worth $158,706,329.97. Those 57 cheques totalled $89,432,088.17 more. [Chart both rows](https://coolcode.ca/paperchequetrail/?period=2026-07&first=079-4000000000&second=014-3020000000&measure=amount#compare) to check the CSV row numbers or download the history. Electronic payments are excluded from the game.
+
+The drawings illustrate relative counts with at least one visible sheet. The bars show total cheque values from zero to the higher total. The average divides that total by the number of cheques and rounds to cents. Individual amounts are unavailable. The arrows show which side led in each playable month of the selected calendar year. The game skips missing records, nonpositive counts or amounts, and ties in total value.
+
+The build embeds only count, integer cents and CSV row number for six series from the existing domestic issuance snapshot. Four pairs cover accounts payable and Old Age Security, Old Age Security and Canada Pension Plan, GST/HST credits and Ontario Child Benefit, and Employment Insurance and GST/HST credits. Choosing a pile requires no extra request and does not store your guess.
+
+## Using the ledger
+
+The cheque beside the ledger heading shows the first matching row in the current sort order. Choose **View history** to chart that program. Use the arrows beside the month to step through the edition or **Latest** to return to its last month. **Clear search & minimum** keeps your month, measure, order and display limit.
 
 Change the month or measure directly above the program selectors to update both the ranking and the comparison. Tap the chart or use the slider and its arrow keys to read exact monthly figures for either series. Inspecting a point leaves the selected period, shared URL and CSV downloads unchanged.
 
